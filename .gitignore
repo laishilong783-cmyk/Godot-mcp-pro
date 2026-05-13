@@ -1,0 +1,5 @@
+server-go/*.exe
+server-go/*.test
+server-go/coverage.out
+.DS_Store
+Thumbs.db

@@ -1,0 +1,55 @@
+package tools
+
+import (
+	"github.com/godot-mcp-pro/server/godot"
+	"github.com/godot-mcp-pro/server/mcp"
+)
+
+// RegisterShaderTools registers shader tools.
+func RegisterShaderTools(server *mcp.Server, godotConn *godot.GodotConnection) {
+	registerSimple(server, godotConn, "create_shader",
+		"Create a shader with a template",
+		map[string]any{
+			"path":     strProp("Shader file path (e.g. res://shaders/my_shader.gdshader)"),
+			"type":     optStrProp("Shader type: spatial, canvas_item, particles, sky, fog"),
+			"template": optStrProp("Template name or custom content"),
+		}, []string{"path"})
+
+	registerSimple(server, godotConn, "read_shader",
+		"Read a shader file",
+		map[string]any{
+			"path": strProp("Shader file path"),
+		}, []string{"path"})
+
+	registerSimple(server, godotConn, "edit_shader",
+		"Edit a shader (replace or search-replace)",
+		map[string]any{
+			"path":        strProp("Shader file path"),
+			"content":     optStrProp("New full content (if replacing)"),
+			"search":      optStrProp("Text to search for"),
+			"replace":     optStrProp("Replacement text"),
+			"start_line":  intProp("Start line for partial edit"),
+			"end_line":    intProp("End line for partial edit"),
+		}, []string{"path"})
+
+	registerSimple(server, godotConn, "assign_shader_material",
+		"Assign a ShaderMaterial to a node",
+		map[string]any{
+			"node_path":    strProp("Path to the target node"),
+			"shader_path":  strProp("Path to the .gdshader file"),
+		}, []string{"node_path", "shader_path"})
+
+	registerSimple(server, godotConn, "set_shader_param",
+		"Set a shader parameter (uniform)",
+		map[string]any{
+			"node_path": strProp("Path to the node with ShaderMaterial"),
+			"param":     strProp("Parameter name"),
+			"value":     anyProp("Parameter value"),
+		}, []string{"node_path", "param", "value"})
+
+	registerSimple(server, godotConn, "get_shader_params",
+		"Get all shader parameters",
+		map[string]any{
+			"node_path": strProp("Path to the node with ShaderMaterial"),
+		}, []string{"node_path"})
+}
