@@ -8,17 +8,18 @@ import (
 // RegisterExportTools registers export-related tools.
 func RegisterExportTools(server *mcp.Server, godotConn *godot.GodotConnection) {
 	registerSimple(server, godotConn, "list_export_presets",
-		"List all export presets",
+		"List all export presets configured in export_presets.cfg",
 		map[string]any{}, nil)
 
 	registerSimple(server, godotConn, "export_project",
-		"Get export command for a preset",
+		"Get the export command for a preset",
 		map[string]any{
-			"preset":     strProp("Export preset name"),
-			"output_path": optStrProp("Output file or directory path"),
-		}, []string{"preset"})
+			"preset_name":  optStrProp("Export preset name"),
+			"preset_index": optStrProp("Export preset index (alternative to name)"),
+			"debug":        boolProp("Debug export (default: true)"),
+		}, []string{})
 
 	registerSimple(server, godotConn, "get_export_info",
-		"Get export-related project info (templates, versions)",
+		"Get export-related project info (executable path, templates, project path)",
 		map[string]any{}, nil)
 }

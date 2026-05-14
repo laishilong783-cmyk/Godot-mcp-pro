@@ -14,47 +14,47 @@ func RegisterAnimationTools(server *mcp.Server, godotConn *godot.GodotConnection
 		}, []string{"node_path"})
 
 	registerSimple(server, godotConn, "create_animation",
-		"Create a new animation",
+		"Create a new animation in an AnimationPlayer",
 		map[string]any{
 			"node_path":  strProp("Path to the AnimationPlayer node"),
-			"anim_name":  strProp("Animation name"),
+			"name":       strProp("Animation name"),
 			"length":     optStrProp("Animation length in seconds (default: 1.0)"),
-			"loop":       boolProp("Loop the animation (default: false)"),
+			"loop_mode":  optStrProp("Loop mode: none, linear, pingpong (default: none)"),
 			"step":       optStrProp("Step value (default: 0.1)"),
-		}, []string{"node_path", "anim_name"})
+		}, []string{"node_path", "name"})
 
 	registerSimple(server, godotConn, "add_animation_track",
-		"Add a track to an animation (value/position/rotation/method/bezier)",
+		"Add a track to an animation (value, position, rotation, scale, method, bezier)",
 		map[string]any{
 			"node_path":   strProp("Path to the AnimationPlayer node"),
-			"anim_name":   strProp("Animation name"),
+			"animation":   strProp("Animation name"),
 			"track_type":  strProp("Track type: value, position_2d, position_3d, rotation_2d, rotation_3d, scale_2d, scale_3d, method, bezier, blend_shape"),
-			"target_path": strProp("Node path for the track target"),
-			"property":    optStrProp("Property name (for value tracks)"),
-		}, []string{"node_path", "anim_name", "track_type", "target_path"})
+			"track_path":  strProp("Node path for the track target (e.g. Node/Sprite2D:position)"),
+			"update_mode": optStrProp("Update mode: continuous, discrete, trigger, capture (default: continuous)"),
+		}, []string{"node_path", "animation", "track_type", "track_path"})
 
 	registerSimple(server, godotConn, "set_animation_keyframe",
 		"Insert a keyframe into a track",
 		map[string]any{
-			"node_path":  strProp("Path to the AnimationPlayer node"),
-			"anim_name":  strProp("Animation name"),
-			"track_idx":  intProp("Track index"),
-			"time":       strProp("Time in seconds"),
-			"value":      anyProp("Keyframe value"),
-			"transition": optStrProp("Transition easing"),
-		}, []string{"node_path", "anim_name", "track_idx", "time", "value"})
+			"node_path":   strProp("Path to the AnimationPlayer node"),
+			"animation":   strProp("Animation name"),
+			"track_index": intProp("Track index"),
+			"time":        strProp("Time in seconds"),
+			"value":       anyProp("Keyframe value"),
+			"easing":      optStrProp("Easing type: linear, ease_in, ease_out, ease_in_out (default: linear)"),
+		}, []string{"node_path", "animation", "track_index", "time", "value"})
 
 	registerSimple(server, godotConn, "get_animation_info",
 		"Get detailed animation info with all tracks and keys",
 		map[string]any{
-			"node_path": strProp("Path to the AnimationPlayer node"),
-			"anim_name": strProp("Animation name"),
-		}, []string{"node_path", "anim_name"})
+			"node_path":  strProp("Path to the AnimationPlayer node"),
+			"animation":  strProp("Animation name"),
+		}, []string{"node_path", "animation"})
 
 	registerSimple(server, godotConn, "remove_animation",
 		"Remove an animation from the AnimationPlayer",
 		map[string]any{
 			"node_path": strProp("Path to the AnimationPlayer node"),
-			"anim_name": strProp("Animation name to remove"),
-		}, []string{"node_path", "anim_name"})
+			"name":      strProp("Animation name to remove"),
+		}, []string{"node_path", "name"})
 }

@@ -8,39 +8,40 @@ import (
 // RegisterShaderTools registers shader tools.
 func RegisterShaderTools(server *mcp.Server, godotConn *godot.GodotConnection) {
 	registerSimple(server, godotConn, "create_shader",
-		"Create a shader with a template",
+		"Create a new shader file with a template or custom content",
 		map[string]any{
-			"path":     strProp("Shader file path (e.g. res://shaders/my_shader.gdshader)"),
-			"type":     optStrProp("Shader type: spatial, canvas_item, particles, sky, fog"),
-			"template": optStrProp("Template name or custom content"),
+			"path":        strProp("Shader file path (e.g. res://shaders/my_shader.gdshader)"),
+			"shader_type": optStrProp("Shader type: spatial, canvas_item, particles, sky, fog"),
+			"content":     optStrProp("Custom shader content (if not using template)"),
 		}, []string{"path"})
 
 	registerSimple(server, godotConn, "read_shader",
-		"Read a shader file",
+		"Read the content of a shader file",
 		map[string]any{
 			"path": strProp("Shader file path"),
 		}, []string{"path"})
 
 	registerSimple(server, godotConn, "edit_shader",
-		"Edit a shader (replace or search-replace)",
+		"Edit a shader file using full replacement or search-and-replace",
 		map[string]any{
-			"path":        strProp("Shader file path"),
-			"content":     optStrProp("New full content (if replacing)"),
-			"search":      optStrProp("Text to search for"),
-			"replace":     optStrProp("Replacement text"),
-			"start_line":  intProp("Start line for partial edit"),
-			"end_line":    intProp("End line for partial edit"),
+			"path":         strProp("Shader file path"),
+			"content":      optStrProp("New full content (if replacing)"),
+			"search":       optStrProp("Text to search for"),
+			"replace":      optStrProp("Replacement text"),
+			"start_line":   intProp("Start line for partial edit"),
+			"end_line":     intProp("End line for partial edit"),
+			"replacements": optStrProp("Array of {search, replace} for batch replacement"),
 		}, []string{"path"})
 
 	registerSimple(server, godotConn, "assign_shader_material",
-		"Assign a ShaderMaterial to a node",
+		"Create a ShaderMaterial from a shader file and assign it to a node",
 		map[string]any{
-			"node_path":    strProp("Path to the target node"),
-			"shader_path":  strProp("Path to the .gdshader file"),
+			"node_path":   strProp("Path to the target node"),
+			"shader_path": strProp("Path to the .gdshader file"),
 		}, []string{"node_path", "shader_path"})
 
 	registerSimple(server, godotConn, "set_shader_param",
-		"Set a shader parameter (uniform)",
+		"Set a shader parameter (uniform) on a node's ShaderMaterial",
 		map[string]any{
 			"node_path": strProp("Path to the node with ShaderMaterial"),
 			"param":     strProp("Parameter name"),
@@ -48,7 +49,7 @@ func RegisterShaderTools(server *mcp.Server, godotConn *godot.GodotConnection) {
 		}, []string{"node_path", "param", "value"})
 
 	registerSimple(server, godotConn, "get_shader_params",
-		"Get all shader parameters",
+		"Get all shader parameters and their current values from a node's ShaderMaterial",
 		map[string]any{
 			"node_path": strProp("Path to the node with ShaderMaterial"),
 		}, []string{"node_path"})
