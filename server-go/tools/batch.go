@@ -26,22 +26,19 @@ func RegisterBatchTools(server *mcp.Server, godotConn *godot.GodotConnection) {
 		map[string]any{
 			"type":     strProp("Node type to target"),
 			"property": strProp("Property name"),
-			"value":    anyProp("New value"),
+			"value":    unionProp("Value to set. Strings auto-parsed for Vector2, Color, etc.", strProp("String value"), numProp("Number value"), boolProp("Boolean value")),
 		}, []string{"type", "property", "value"})
 
 	registerSimple(server, godotConn, "batch_add_nodes",
 		"Add multiple nodes in a single call",
 		map[string]any{
-			"nodes": arrayProp("Array of node definitions", recordProp("Node definition")),
+			"nodes": arrayProp("Array of node definitions to add, processed in order", objectProp("Node definition", map[string]any{"type": strProp("Node type (e.g. 'Sprite2D', 'CharacterBody2D', 'Label')"), "parent_path": strProp("Parent node path (default: root '.'). Can reference nodes created earlier in this batch."), "name": strProp("Node name"), "properties": map[string]any{"type": "object", "description": "Properties to set (e.g. {\"position\": \"Vector2(100, 200)\"})", "propertyNames": map[string]any{"type": "string"}, "additionalProperties": map[string]any{}}}, []string{"type"})),
 		}, []string{"nodes"})
 
 	registerSimple(server, godotConn, "find_node_references",
 		"Search project files for a pattern",
 		map[string]any{
 			"pattern":     strProp("Search pattern"),
-			"path":        optStrProp("Directory to search in (default: res://)"),
-			"file_type":   optStrProp("File extension filter"),
-			"max_results": intProp("Max results (default: 50)"),
 		}, []string{"pattern"})
 
 	registerSimple(server, godotConn, "get_scene_dependencies",
@@ -55,7 +52,7 @@ func RegisterBatchTools(server *mcp.Server, godotConn *godot.GodotConnection) {
 		map[string]any{
 			"type":           strProp("Node type to target"),
 			"property":       strProp("Property name"),
-			"value":          anyProp("New value"),
+			"value":          unionProp("Value to set. Strings auto-parsed for Vector2, Color, etc.", strProp("String value"), numProp("Number value"), boolProp("Boolean value")),
 			"path_filter":    optStrProp("Directory to search in (default: res://)"),
 			"exclude_addons": boolProp("Exclude addons directory (default: true)"),
 		}, []string{"type", "property", "value"})

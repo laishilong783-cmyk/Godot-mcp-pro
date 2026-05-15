@@ -26,11 +26,7 @@ func RegisterShaderTools(server *mcp.Server, godotConn *godot.GodotConnection) {
 		map[string]any{
 			"path":         strProp("Shader file path"),
 			"content":      optStrProp("New full content (if replacing)"),
-			"search":       optStrProp("Text to search for"),
-			"replace":      optStrProp("Replacement text"),
-			"start_line":   intProp("Start line for partial edit"),
-			"end_line":     intProp("End line for partial edit"),
-			"replacements": optStrProp("Array of {search, replace} for batch replacement"),
+			"replacements": arrayProp("Array of search-and-replace operations", map[string]any{"type": "object", "properties": map[string]any{"search": strProp("Text to find"), "replace": strProp("Text to replace with")}, "required": []string{"search", "replace"}}),
 		}, []string{"path"})
 
 	registerSimple(server, godotConn, "assign_shader_material",
@@ -45,7 +41,7 @@ func RegisterShaderTools(server *mcp.Server, godotConn *godot.GodotConnection) {
 		map[string]any{
 			"node_path": strProp("Path to the node with ShaderMaterial"),
 			"param":     strProp("Parameter name"),
-			"value":     anyProp("Parameter value"),
+			"value":     unionProp("Parameter value. Strings auto-parsed for Vector2, Color, etc.", strProp("String value"), numProp("Number value"), boolProp("Boolean value")),
 		}, []string{"node_path", "param", "value"})
 
 	registerSimple(server, godotConn, "get_shader_params",

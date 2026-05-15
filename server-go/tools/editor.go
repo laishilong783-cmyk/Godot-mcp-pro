@@ -10,13 +10,13 @@ func RegisterEditorTools(server *mcp.Server, godotConn *godot.GodotConnection, m
 	registerSimple(server, godotConn, "get_editor_errors",
 		"Get recent errors and stack traces from the Godot editor log",
 		map[string]any{
-			"max_lines": intProp("Max lines to return (default: 50)"),
+			"max_lines": numProp("Max lines to return (default: 50)"),
 		}, nil)
 
 	registerSimple(server, godotConn, "get_output_log",
 		"Read the full Godot editor Output panel content",
 		map[string]any{
-			"max_lines": intProp("Number of lines (default: 100)"),
+			"max_lines": numProp("Number of lines (default: 100)"),
 			"filter":    optStrProp("Filter text"),
 		}, nil)
 
@@ -62,14 +62,14 @@ func RegisterEditorTools(server *mcp.Server, godotConn *godot.GodotConnection, m
 			map[string]any{
 				"image_a":   strProp("First image: file path or base64 PNG"),
 				"image_b":   strProp("Second image: file path or base64 PNG"),
-				"threshold": intProp("Color diff threshold (default: 10)"),
+				"threshold": numProp("Color diff threshold (default: 10)"),
 			}, []string{"image_a", "image_b"})
 
 		registerSimple(server, godotConn, "set_auto_dismiss",
 			"Enable or disable automatic dismissal of blocking editor dialogs",
 			map[string]any{
 				"enabled": boolProp("Enable auto-dismiss (default: true)"),
-			}, nil)
+			}, []string{"enabled"})
 
 		registerSimple(server, godotConn, "get_editor_camera",
 			"Get the current 3D editor viewport camera position, rotation, and FOV",
@@ -78,10 +78,10 @@ func RegisterEditorTools(server *mcp.Server, godotConn *godot.GodotConnection, m
 		registerSimple(server, godotConn, "set_editor_camera",
 			"Move the 3D editor viewport camera to a specific position and orientation",
 			map[string]any{
-				"position":          optStrProp("Position as Vector3(x,y,z) or {x,y,z} dictionary"),
-				"rotation_degrees":  optStrProp("Rotation as Vector3(x,y,z) or {x,y,z} dictionary"),
-				"look_at":           optStrProp("Look-at target as Vector3(x,y,z) or {x,y,z} dictionary"),
-				"fov":               optStrProp("Field of view in degrees"),
+				"position":          objectProp("Camera world position", map[string]any{"x": numProp("X position"), "y": numProp("Y position"), "z": numProp("Z position")}, []string{"x", "y", "z"}),
+				"rotation_degrees":  objectProp("Camera rotation in degrees", map[string]any{"x": numProp("Pitch (degrees)"), "y": numProp("Yaw (degrees)"), "z": numProp("Roll (degrees)")}, []string{"x", "y", "z"}),
+				"look_at":           objectProp("Point to look at (overrides rotation_degrees if both set)", map[string]any{"x": numProp("Target X"), "y": numProp("Target Y"), "z": numProp("Target Z")}, []string{"x", "y", "z"}),
+				"fov":               optNumProp("Field of view in degrees"),
 			}, nil)
 	}
 }

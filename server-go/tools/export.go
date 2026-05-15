@@ -15,7 +15,7 @@ func RegisterExportTools(server *mcp.Server, godotConn *godot.GodotConnection) {
 		"Get the export command for a preset",
 		map[string]any{
 			"preset_name":  optStrProp("Export preset name"),
-			"preset_index": optStrProp("Export preset index (alternative to name)"),
+			"preset_index": optNumProp("Export preset index (alternative to name)"),
 			"debug":        boolProp("Debug export (default: true)"),
 		}, []string{})
 

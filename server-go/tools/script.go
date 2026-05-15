@@ -18,22 +18,18 @@ func RegisterScriptTools(server *mcp.Server, godotConn *godot.GodotConnection, m
 		map[string]any{
 			"path":       strProp("Script path"),
 			"content":    strProp("Script content"),
-			"base_type":  optStrProp("Base class (default: Node)"),
 			"class_name": optStrProp("class_name declaration"),
 			"extends":    optStrProp("Extends class (alias for base_type)"),
-		}, []string{"path", "content"})
+		}, []string{"path"})
 
 	registerSimple(server, godotConn, "edit_script",
 		"Edit a script using search-and-replace, full content replacement, or line insertion",
 		map[string]any{
 			"path":          strProp("Script path"),
 			"content":       optStrProp("New full content (if replacing)"),
-			"search":        optStrProp("Text to search for (for search-replace)"),
-			"replace":       optStrProp("Replacement text"),
-			"regex":         boolProp("Use regex for search (default: false)"),
 			"text":          optStrProp("Text to insert (for line insertion)"),
-			"insert_at_line": optStrProp("Line number to insert at"),
-			"replacements":  optStrProp("Array of {search, replace} objects for batch replacement"),
+			"insert_at_line": optNumProp("Line number to insert at"),
+			"replacements":  arrayProp("Array of search-and-replace operations", map[string]any{"type": "object", "properties": map[string]any{"search": strProp("Text to find"), "replace": strProp("Replacement text"), "regex": boolProp("Use regex for search (default: false)")}, "required": []string{"search", "replace"}}),
 		}, []string{"path"})
 
 	registerSimple(server, godotConn, "attach_script",

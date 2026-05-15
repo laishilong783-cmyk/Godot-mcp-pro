@@ -16,7 +16,7 @@ func RegisterProjectTools(server *mcp.Server, godotConn *godot.GodotConnection, 
 		map[string]any{
 			"path":      optStrProp("Root path (default: res://)"),
 			"filter":    optStrProp("Glob filter (e.g. '*.gd', '*.tscn')"),
-			"max_depth": intProp("Max depth to scan (default: 10)"),
+			"max_depth": numProp("Max depth to scan (default: 10)"),
 		}, nil)
 
 	registerSimple(server, godotConn, "search_files",
@@ -25,7 +25,7 @@ func RegisterProjectTools(server *mcp.Server, godotConn *godot.GodotConnection, 
 			"query":       strProp("Search query (fuzzy match or glob)"),
 			"path":        optStrProp("Directory to search in (default: res://)"),
 			"file_type":   optStrProp("Filter by extension (e.g. 'gd', 'tscn')"),
-			"max_results": intProp("Max results (default: 50)"),
+			"max_results": numProp("Max results (default: 50)"),
 		}, []string{"query"})
 
 	registerSimple(server, godotConn, "get_project_settings",
@@ -39,7 +39,7 @@ func RegisterProjectTools(server *mcp.Server, godotConn *godot.GodotConnection, 
 		"Set project settings via editor API",
 		map[string]any{
 			"key":   strProp("Setting path (e.g. display/window/size/viewport_width)"),
-			"value": anyProp("Value to set"),
+			"value": unionProp("Value to set. Strings are auto-parsed for Vector2, bool, int, float.", strProp("String value"), numProp("Number value"), boolProp("Boolean value")),
 		}, []string{"key", "value"})
 
 	registerSimple(server, godotConn, "uid_to_project_path",
@@ -59,7 +59,7 @@ func RegisterProjectTools(server *mcp.Server, godotConn *godot.GodotConnection, 
 		map[string]any{
 			"query":       strProp("Text/regex pattern to search for"),
 			"path":        optStrProp("Directory to search in (default: res://)"),
-			"max_results": intProp("Max results (default: 50)"),
+			"max_results": numProp("Max results (default: 50)"),
 			"regex":       boolProp("Use regex matching (default: false)"),
 			"file_type":   optStrProp("File extension filter (e.g. 'gd', 'tscn')"),
 		}, []string{"query"})

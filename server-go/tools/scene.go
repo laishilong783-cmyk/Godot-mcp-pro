@@ -10,7 +10,7 @@ func RegisterSceneTools(server *mcp.Server, godotConn *godot.GodotConnection, mi
 	registerSimple(server, godotConn, "get_scene_tree",
 		"Get the live scene tree of the currently edited scene",
 		map[string]any{
-			"max_depth": intProp("Max tree depth to return (-1 for unlimited)"),
+			"max_depth": numProp("Max tree depth to return (-1 for unlimited)"),
 		}, nil)
 
 	registerSimple(server, godotConn, "get_scene_file_content",

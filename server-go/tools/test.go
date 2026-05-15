@@ -11,17 +11,16 @@ func RegisterTestTools(server *mcp.Server, godotConn *godot.GodotConnection) {
 		"Execute a test scenario in the running game",
 		map[string]any{
 			"scene_path": optStrProp("Scene path to play before running tests"),
-			"steps":      optStrProp("Test steps as JSON array of actions"),
-		}, []string{})
+			"steps":      arrayProp("Array of test steps. Each step has a 'type' field: 'input', 'wait', 'assert', 'screenshot'.", recordProp("Step data")),
+		}, []string{"steps"})
 
 	registerSimple(server, godotConn, "assert_node_state",
 		"Assert a node's property value in the running game",
 		map[string]any{
 			"node_path": strProp("Node path"),
 			"property":  strProp("Property name"),
-			"expected":  anyProp("Expected value"),
-			"operator":  optStrProp("Comparison operator: eq, ne, gt, lt, gte, lte (default: eq)"),
-			"tolerance": optStrProp("Tolerance for float comparison (default: 0.0001)"),
+			"expected":  unionProp("Expected value to compare against", strProp("String value"), numProp("Number value"), boolProp("Boolean value")),
+			"operator":  enumProp("Comparison operator: eq, ne, gt, lt, gte, lte (default: eq)", "eq", "neq", "gt", "lt", "gte", "lte", "contains", "type_is"),
 		}, []string{"node_path", "property", "expected"})
 
 	registerSimple(server, godotConn, "assert_screen_text",
@@ -35,8 +34,8 @@ func RegisterTestTools(server *mcp.Server, godotConn *godot.GodotConnection) {
 	registerSimple(server, godotConn, "run_stress_test",
 		"Run rapid random input events for a specified duration",
 		map[string]any{
-			"duration": optStrProp("Duration in seconds (default: 5)"),
-			"actions":  optStrProp("Additional action types to include"),
+			"duration": optNumProp("Duration in seconds (default: 5)"),
+			"actions":  arrayProp("Additional input action names to include in random input pool (e.g. ['jump', 'attack', 'dash'])", strProp("")),
 		}, nil)
 
 	registerSimple(server, godotConn, "get_test_report",

@@ -66,6 +66,16 @@ func intProp(description string) map[string]any {
 	return map[string]any{"type": "integer", "description": description}
 }
 
+// numProp creates a number property schema.
+func numProp(description string) map[string]any {
+	return map[string]any{"type": "number", "description": description}
+}
+
+// optNumProp creates an optional number property schema.
+func optNumProp(description string) map[string]any {
+	return map[string]any{"type": "number", "description": description}
+}
+
 // boolProp creates a boolean property schema.
 func boolProp(description string) map[string]any {
 	return map[string]any{"type": "boolean", "description": description}
@@ -76,9 +86,23 @@ func anyProp(description string) map[string]any {
 	return map[string]any{"description": description}
 }
 
+// unionProp creates a union/anyOf property schema.
+func unionProp(description string, schemas ...map[string]any) map[string]any {
+	return map[string]any{"anyOf": schemas, "description": description}
+}
+
+// objectProp creates an object property schema with defined properties.
+func objectProp(description string, properties map[string]any, required []string) map[string]any {
+	m := map[string]any{"type": "object", "description": description, "properties": properties}
+	if len(required) > 0 {
+		m["required"] = required
+	}
+	return m
+}
+
 // recordProp creates a record/dictionary property schema.
 func recordProp(description string) map[string]any {
-	return map[string]any{"type": "object", "description": description, "additionalProperties": true}
+	return map[string]any{"type": "object", "description": description, "additionalProperties": map[string]any{}}
 }
 
 // arrayProp creates an array property schema.
@@ -88,4 +112,13 @@ func arrayProp(description string, items map[string]any) map[string]any {
 		m["items"] = items
 	}
 	return m
+}
+
+// enumProp creates a string property schema with enum values.
+func enumProp(description string, values ...string) map[string]any {
+	vals := make([]any, len(values))
+	for i, v := range values {
+		vals[i] = v
+	}
+	return map[string]any{"type": "string", "description": description, "enum": vals}
 }

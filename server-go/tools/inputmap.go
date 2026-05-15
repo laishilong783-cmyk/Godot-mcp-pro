@@ -18,7 +18,7 @@ func RegisterInputMapTools(server *mcp.Server, godotConn *godot.GodotConnection,
 		"Create or update an input action with key/mouse/joypad bindings",
 		map[string]any{
 			"action":    strProp("Action name"),
-			"events":    arrayProp("Array of input event definitions", recordProp("Event definition: {type, keycode, physical_keycode, button_index, axis, axis_value, shift, ctrl, alt, meta}")),
-			"deadzone":  optStrProp("Deadzone 0.0-1.0 (default: 0.5)"),
+			"events":    arrayProp("Array of input event bindings", objectProp("Event definition", map[string]any{"type": enumProp("Event type", "key", "mouse_button", "joypad_button", "joypad_motion"), "keycode": strProp("Key name for 'key' type (e.g. 'W', 'Space', 'Escape', 'Shift')"), "physical_keycode": strProp("Physical key name for 'key' type"), "ctrl": boolProp("Ctrl modifier for 'key' type"), "shift": boolProp("Shift modifier for 'key' type"), "alt": boolProp("Alt modifier for 'key' type"), "meta": boolProp("Meta/Cmd modifier for 'key' type"), "button_index": numProp("Button index for mouse/joypad button types"), "axis": numProp("Axis index for joypad_motion type"), "axis_value": numProp("Axis value (-1.0 or 1.0) for joypad_motion type")}, []string{"type"})),
+			"deadzone":  optNumProp("Deadzone 0.0-1.0 (default: 0.5)"),
 		}, []string{"action", "events"})
 }

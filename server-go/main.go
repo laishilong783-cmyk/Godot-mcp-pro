@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"io"
 	"net/http"
 	"os"
 	"strconv"
@@ -153,27 +152,8 @@ func parseIntDefault(value string, fallback int) int {
 }
 
 func runHTTP(server *mcp.Server, port int) error {
-	mux := http.NewServeMux()
-	mux.HandleFunc("/mcp", func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodPost {
-			w.Header().Set("Allow", http.MethodPost)
-			http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
-			return
-		}
-		body, err := io.ReadAll(r.Body)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusBadRequest)
-			return
-		}
-		resp, ok := server.HandleJSON(body)
-		if !ok {
-			w.WriteHeader(http.StatusAccepted)
-			return
-		}
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write(resp)
-	})
-	return http.ListenAndServe(fmt.Sprintf("127.0.0.1:%d", port), mux)
+	transport := newStreamableTransport(server)
+	return http.ListenAndServe(fmt.Sprintf("127.0.0.1:%d", port), transport)
 }
 
 func runSetup(args []string) {

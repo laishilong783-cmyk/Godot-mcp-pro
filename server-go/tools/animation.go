@@ -18,9 +18,8 @@ func RegisterAnimationTools(server *mcp.Server, godotConn *godot.GodotConnection
 		map[string]any{
 			"node_path":  strProp("Path to the AnimationPlayer node"),
 			"name":       strProp("Animation name"),
-			"length":     optStrProp("Animation length in seconds (default: 1.0)"),
-			"loop_mode":  optStrProp("Loop mode: none, linear, pingpong (default: none)"),
-			"step":       optStrProp("Step value (default: 0.1)"),
+			"length":     optNumProp("Animation length in seconds (default: 1.0)"),
+			"loop_mode":  optNumProp("Loop mode: none, linear, pingpong (default: none)"),
 		}, []string{"node_path", "name"})
 
 	registerSimple(server, godotConn, "add_animation_track",
@@ -31,17 +30,17 @@ func RegisterAnimationTools(server *mcp.Server, godotConn *godot.GodotConnection
 			"track_type":  strProp("Track type: value, position_2d, position_3d, rotation_2d, rotation_3d, scale_2d, scale_3d, method, bezier, blend_shape"),
 			"track_path":  strProp("Node path for the track target (e.g. Node/Sprite2D:position)"),
 			"update_mode": optStrProp("Update mode: continuous, discrete, trigger, capture (default: continuous)"),
-		}, []string{"node_path", "animation", "track_type", "track_path"})
+		}, []string{"node_path", "animation", "track_path"})
 
 	registerSimple(server, godotConn, "set_animation_keyframe",
 		"Insert a keyframe into a track",
 		map[string]any{
 			"node_path":   strProp("Path to the AnimationPlayer node"),
 			"animation":   strProp("Animation name"),
-			"track_index": intProp("Track index"),
-			"time":        strProp("Time in seconds"),
-			"value":       anyProp("Keyframe value"),
-			"easing":      optStrProp("Easing type: linear, ease_in, ease_out, ease_in_out (default: linear)"),
+			"track_index": numProp("Track index"),
+			"time":        numProp("Time in seconds"),
+			"value":       unionProp("Keyframe value. Strings auto-parsed for Vector2, Color, etc.", strProp("String value"), numProp("Number value"), boolProp("Boolean value")),
+			"easing":      optNumProp("Easing type: linear, ease_in, ease_out, ease_in_out (default: linear)"),
 		}, []string{"node_path", "animation", "track_index", "time", "value"})
 
 	registerSimple(server, godotConn, "get_animation_info",

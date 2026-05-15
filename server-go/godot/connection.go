@@ -200,6 +200,7 @@ func (g *GodotConnection) SendCommand(method string, params map[string]any) (any
 		return nil, fmt.Errorf("marshal request: %w", err)
 	}
 
+	client.SetWriteDeadline(time.Now().Add(CommandTimeout))
 	if err := client.WriteMessage(1, data); err != nil {
 		return nil, fmt.Errorf("send command: %w", err)
 	}
@@ -262,6 +263,7 @@ func (g *GodotConnection) handleConnection(conn *WsConn) {
 		default:
 		}
 
+		conn.SetReadDeadline(time.Now().Add(HeartbeatTimeout + 10*time.Second))
 		_, data, err := conn.ReadMessage()
 		if err != nil {
 			if err != nil && !strings.Contains(err.Error(), "closed") {
@@ -344,6 +346,7 @@ func (g *GodotConnection) startHeartbeat() {
 
 		ping := JsonRpcRequest{JsonRpc: "2.0", Method: "ping", Params: map[string]any{}, ID: ""}
 		b, _ := json.Marshal(ping)
+		client.SetWriteDeadline(time.Now().Add(CommandTimeout))
 		client.WriteMessage(1, b)
 
 		g.startHeartbeat()

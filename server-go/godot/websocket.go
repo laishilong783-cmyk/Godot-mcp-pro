@@ -60,23 +60,32 @@ func computeAccept(key string) string {
 	return base64.StdEncoding.EncodeToString(h.Sum(nil))
 }
 
-// ReadMessage reads a single text message.
+// ReadMessage reads a single text message, handling continuation frames.
 func (c *WsConn) ReadMessage() (int, []byte, error) {
+	var payload []byte
 	for {
 		frame, err := c.readFrame()
 		if err != nil {
 			return 0, nil, err
-		}
-		if frame.opcode == 0x1 { // text
-			return 1, frame.payload, nil
 		}
 		if frame.opcode == 0x8 { // close
 			return 8, nil, errors.New("connection closed")
 		}
 		if frame.opcode == 0x9 { // ping
 			c.writePong(frame.payload)
+			continue
 		}
-		// ignore pong (0xA) and continuation frames for simplicity
+		if frame.opcode == 0xA { // pong
+			continue
+		}
+		if frame.opcode == 0x1 || frame.opcode == 0x0 { // text or continuation
+			payload = append(payload, frame.payload...)
+			if frame.fin {
+				return 1, payload, nil
+			}
+			continue
+		}
+		// ignore other opcodes
 	}
 }
 
@@ -106,6 +115,11 @@ func (c *WsConn) SetReadDeadline(t time.Time) error {
 	return c.conn.SetReadDeadline(t)
 }
 
+// SetWriteDeadline sets the write deadline.
+func (c *WsConn) SetWriteDeadline(t time.Time) error {
+	return c.conn.SetWriteDeadline(t)
+}
+
 // UnderlyingConn returns the underlying TCP connection.
 func (c *WsConn) UnderlyingConn() net.Conn {
 	return c.conn
@@ -114,6 +128,7 @@ func (c *WsConn) UnderlyingConn() net.Conn {
 // wsFrame represents a parsed WebSocket frame.
 type wsFrame struct {
 	opcode  byte
+	fin     bool
 	payload []byte
 }
 
@@ -124,7 +139,7 @@ func (c *WsConn) readFrame() (*wsFrame, error) {
 		return nil, err
 	}
 	opcode := b1 & 0x0F
-	// fin := (b1 & 0x80) != 0
+	fin := (b1 & 0x80) != 0
 
 	// Read second byte
 	b2, err := c.reader.ReadByte()
@@ -166,7 +181,7 @@ func (c *WsConn) readFrame() (*wsFrame, error) {
 		}
 	}
 
-	return &wsFrame{opcode: opcode, payload: payload}, nil
+	return &wsFrame{opcode: opcode, fin: fin, payload: payload}, nil
 }
 
 func (c *WsConn) writeFrame(opcode byte, payload []byte) error {

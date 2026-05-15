@@ -3,3 +3,7 @@ server-go/*.test
 server-go/coverage.out
 .DS_Store
 Thumbs.db
+*.py
+*.txt
+server-go/node_err.txt
+!server-go/gen_snapshot.py

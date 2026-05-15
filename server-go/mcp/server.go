@@ -132,7 +132,7 @@ func (s *Server) handleRequestMessage(req Request) (Response, bool) {
 	switch req.Method {
 	case "initialize":
 		return s.initializeResponse(req), true
-	case "initialized":
+	case "initialized", "notifications/initialized":
 		// Notification, no response needed
 		s.initialized = true
 		return Response{}, false

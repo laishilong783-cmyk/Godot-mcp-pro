@@ -17,7 +17,7 @@ func RegisterResourceTools(server *mcp.Server, godotConn *godot.GodotConnection)
 		"Edit properties of an existing .tres resource file",
 		map[string]any{
 			"path":       strProp("Resource file path"),
-			"properties": recordProp("Properties to set"),
+			"properties": map[string]any{"type": "object", "description": "Properties to set", "propertyNames": map[string]any{"type": "string"}, "additionalProperties": unionProp("", strProp(""), numProp(""), boolProp(""))},
 		}, []string{"path", "properties"})
 
 	registerSimple(server, godotConn, "create_resource",
@@ -25,13 +25,14 @@ func RegisterResourceTools(server *mcp.Server, godotConn *godot.GodotConnection)
 		map[string]any{
 			"path":      strProp("Resource file path"),
 			"type":      strProp("Resource type"),
-			"overwrite": boolProp("Overwrite if exists (default: false)"),
+			"overwrite":  boolProp("Overwrite if exists (default: false)"),
+			"properties": map[string]any{"type": "object", "description": "Initial properties to set on the resource", "propertyNames": map[string]any{"type": "string"}, "additionalProperties": unionProp("", strProp(""), numProp(""), boolProp(""))},
 		}, []string{"path", "type"})
 
 	registerSimple(server, godotConn, "get_resource_preview",
 		"Get a visual preview of an image or texture resource as a PNG",
 		map[string]any{
 			"path":     strProp("Resource file path"),
-			"max_size": optStrProp("Max preview dimension in pixels (default: 256)"),
+			"max_size": optNumProp("Max preview dimension in pixels (default: 256)"),
 		}, []string{"path"})
 }

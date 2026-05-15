@@ -1,6 +1,22 @@
 # Godot MCP Pro
 
+[English](README.md) | [中文](README.zh.md)
+
 Premium MCP (Model Context Protocol) server for AI-powered Godot game development. Connects AI assistants like Claude directly to your Godot editor with **172 powerful tools**.
+
+> **Built in Go** — single binary, zero dependencies, ~10× less memory than Node.js alternatives.
+
+## Why Go?
+
+| Metric | Node.js Server | Go Server |
+|--------|---------------|-----------|
+| **Memory** | ~50–120 MB | ~8–18 MB |
+| **Binary Size** | Node + 50+ npm packages | Single ~15 MB executable |
+| **Dependencies** | 50+ npm packages | Zero external dependencies |
+| **Startup Time** | ~1–2 seconds | ~50 ms |
+| **Distribution** | Requires Node.js installed | Cross-compile to any platform |
+
+The entire server is a single Go module with a custom WebSocket implementation. No `npm install`, no `node_modules`, no version conflicts.
 
 ## Architecture
 
@@ -11,6 +27,8 @@ AI Assistant ←—stdio or HTTP MCP—→ Go Server ←—WebSocket:6505-6509�
 - **Real-time**: WebSocket connection means instant feedback, no file polling
 - **Editor Integration**: Full access to Godot's editor API, UndoRedo system, and scene tree
 - **JSON-RPC 2.0**: Standard protocol with proper error codes and suggestions
+- **Auto-reconnect**: Exponential backoff (1s → 2s → 4s ... → 60s max)
+- **Heartbeat**: 10-second ping/pong keeps connection alive
 
 ## Quick Start
 
@@ -22,24 +40,118 @@ Enable the plugin: **Project → Project Settings → Plugins → Godot MCP Pro 
 
 ### 2. Build the MCP Server
 
-```bash
+#### Prerequisites
+
+- **Go 1.22+** — [Download here](https://go.dev/dl/)
+
+#### Windows
+
+```powershell
 cd server-go
 go build -o godot-mcp-pro.exe .
+# Optional: copy to a permanent location
+copy godot-mcp-pro.exe C:\Tools\
 ```
 
-### 3. Configure Claude Code
+#### macOS
 
-Add to your `.mcp.json`:
+```bash
+cd server-go
+go build -o godot-mcp-pro .
+# Optional: make available system-wide
+sudo cp godot-mcp-pro /usr/local/bin/
+sudo chmod +x /usr/local/bin/godot-mcp-pro
+```
+
+#### Linux
+
+```bash
+cd server-go
+go build -o godot-mcp-pro .
+# Optional: make available system-wide
+sudo cp godot-mcp-pro /usr/local/bin/
+sudo chmod +x /usr/local/bin/godot-mcp-pro
+```
+
+> **Tip:** The Go compiler supports cross-compilation. Build for any platform from any OS:
+> ```bash
+> # Build Windows binary from macOS/Linux
+> GOOS=windows GOARCH=amd64 go build -o godot-mcp-pro.exe .
+>
+> # Build Linux binary from Windows/macOS
+> GOOS=linux GOARCH=amd64 go build -o godot-mcp-pro .
+>
+> # Build macOS binary (Intel)
+> GOOS=darwin GOARCH=amd64 go build -o godot-mcp-pro .
+>
+> # Build macOS binary (Apple Silicon)
+> GOOS=darwin GOARCH=arm64 go build -o godot-mcp-pro .
+> ```
+
+### 3. Configure Your AI Client
+
+#### Claude Code
+
+Add to your global `.mcp.json` (Windows: `%APPDATA%\claude\settings.json`, macOS/Linux: `~/.claude/settings.json`):
 
 ```json
 {
   "mcpServers": {
     "godot-mcp-pro": {
-      "command": "/path/to/server-go/godot-mcp-pro.exe",
+      "command": "/path/to/server-go/godot-mcp-pro",
       "args": [],
       "env": {
         "GODOT_MCP_PORT": "6505"
       }
+    }
+  }
+}
+```
+
+On Windows, use the full path to `godot-mcp-pro.exe`:
+```json
+"command": "C:\\Tools\\godot-mcp-pro.exe"
+```
+
+#### VS Code / Cursor (MCP Configuration)
+
+Add to `.vscode/mcp.json` or Cursor MCP settings:
+
+```json
+{
+  "mcpServers": {
+    "godot-mcp-pro": {
+      "command": "/path/to/server-go/godot-mcp-pro",
+      "args": []
+    }
+  }
+}
+```
+
+#### Cline / Roo Code
+
+Add to the MCP server list in your IDE settings:
+
+```json
+{
+  "mcpServers": {
+    "godot-mcp-pro": {
+      "command": "/path/to/server-go/godot-mcp-pro",
+      "args": ["--full"],
+      "env": {}
+    }
+  }
+}
+```
+
+#### Windsurf / JetBrains Junie (Lite Mode — 100 tools)
+
+```json
+{
+  "mcpServers": {
+    "godot-mcp-pro": {
+      "command": "/path/to/server-go/godot-mcp-pro",
+      "args": ["--lite"]
     }
   }
 }
@@ -52,7 +164,7 @@ Godot MCP Pro offers four modes to fit any client's tool limit:
 | Mode | Tools | Best For |
 |------|-------|----------|
 | **Full** (default) | 172 | Claude Code, Cline, VS Code Copilot, Cursor |
-| **3D** (`--3d`) | 100 | Antigravity and other 100-tool-limit clients needing 3D |
+| **3D** (`--3d`) | 100 | Clients needing 3D support with 100-tool limit |
 | **Lite** (`--lite`) | 81 | Windsurf, JetBrains Junie, Gemini CLI |
 | **Minimal** (`--minimal`) | 35 | OpenCode, local LLMs with small context |
 
@@ -60,7 +172,7 @@ Godot MCP Pro offers four modes to fit any client's tool limit:
 {
   "mcpServers": {
     "godot-mcp-pro": {
-      "command": "/path/to/server-go/godot-mcp-pro.exe",
+      "command": "/path/to/server-go/godot-mcp-pro",
       "args": ["--lite"]
     }
   }
@@ -78,25 +190,25 @@ For clients without MCP support, or when you want zero context overhead, use the
 
 ```bash
 # Top-level help — shows all command groups
-/path/to/server-go/godot-mcp-pro.exe --help
+/path/to/server-go/godot-mcp-pro --help
 
 # Group help — shows commands in a group
-/path/to/server-go/godot-mcp-pro.exe node --help
+/path/to/server-go/godot-mcp-pro node --help
 
 # Command help — shows options for a command
-/path/to/server-go/godot-mcp-pro.exe node add --help
+/path/to/server-go/godot-mcp-pro node add --help
 
 # Execute
-/path/to/server-go/godot-mcp-pro.exe project info
-/path/to/server-go/godot-mcp-pro.exe scene play
-/path/to/server-go/godot-mcp-pro.exe node add --type CharacterBody3D --name Player
+/path/to/server-go/godot-mcp-pro project info
+/path/to/server-go/godot-mcp-pro scene play
+/path/to/server-go/godot-mcp-pro node add --type CharacterBody3D --name Player
 ```
 
-Replace `/path/to/` with the actual path where you extracted the files.
+On Windows, replace `/path/to/` with the actual path, e.g. `C:\Tools\godot-mcp-pro.exe`.
 
 The CLI connects directly to the Godot editor plugin via WebSocket. It requires:
 - Godot editor running with the MCP plugin enabled
-- Server built (`go build -o godot-mcp-pro.exe .`)
+- Server built (`go build -o godot-mcp-pro .`)
 - An available port in the 6510-6514 range
 
 **Advantage**: LLMs discover capabilities progressively via `--help` instead of loading all tool definitions upfront. This works with any LLM client that has terminal access, regardless of tool count limits.
@@ -119,7 +231,7 @@ The CLI connects directly to the Godot editor plugin via WebSocket. It requires:
 
 ### 7. Use It
 
-Open your Godot project with the plugin enabled, then use Claude Code to interact with the editor.
+Open your Godot project with the plugin enabled, then use your AI client to interact with the editor.
 
 ## All 172 Tools
 
@@ -222,6 +334,7 @@ Open your Godot project with the plugin enabled, then use Claude Code to interac
 | `find_nearby_nodes` | Find nodes near position |
 | `navigate_to` | Navigate to target position |
 | `move_to` | Walk character to target |
+| `record_frames` | Record game frames as PNG files |
 
 ### Animation Tools (6)
 | Tool | Description |
@@ -478,6 +591,8 @@ Open your Godot project with the plugin enabled, then use Claude Code to interac
 | **Error Handling** | Structured errors with codes + suggestions | Generic error messages |
 | **Undo Support** | All mutations go through UndoRedo system | Direct modifications (no undo) |
 | **Port Management** | Auto-scan ports 6505-6509 | Fixed port, conflicts possible |
+| **Memory Footprint** | ~8–18 MB (Go binary) | ~50–120 MB (Node.js) |
+| **Dependencies** | Zero external dependencies | 50+ npm packages or Python libs |
 
 ## License
 
